@@ -18,7 +18,6 @@ We provide multiple adapters to get the price and liquidity pool information.
 
 - `BlockfrostAdapter`: use [Blockfrost](https://blockfrost.dev) to query the data.
 - `MinswapAdapter`: use Syncer to query the data. If you want to use `MinswapAdapter` you need to run syncer by yourself.
-- `MaestroAdapter`: use [Maestro](https://www.gomaestro.org/) to query the data.
 
 ## Install
 
@@ -89,22 +88,6 @@ const minswapAdapter = new MinswapAdapter({
   blockFrostApi: blockFrostApi,
   repository: repositoryReader,
 });
-```
-
-### Maestro Adapter:
-
-```ts
-import { MaestroAdapter } from "@minswap/sdk";
-import { MaestroClient, Configuration } from "@maestro-org/typescript-sdk";
-
-const maestroClient = new MaestroClient(
-  new Configuration({
-    apiKey: maestroApiKey,
-    network: cardanoNetwork,
-  })
-);
-
-const maestroAdapter = new MaestroAdapter(NetworkId.TESTNET, maestroClient);
 ```
 
 ### Example 1: Get current price of MIN/ADA pool
@@ -243,101 +226,6 @@ export async function swapExactInV2TxExample() {
         policyId: "e16c2dc8ae937e8d3790c7fd7168d7b994621ba14ca11415f39fed72",
         tokenName: "4d494e",
     };
-
-    const utxos = await lucid.utxosAt(address);
-
-    const assetA = ADA;
-    const assetB = MIN;
-
-    const pool = await adapter.getV2PoolByPair(assetA, assetB);
-    if (!pool) {
-        throw new Error("Pool not found");
-    }
-
-    const swapAmount = 1_000n;
-    const amountOut = DexV2Calculation.calculateAmountOut({
-        reserveIn: pool.reserveA,
-        reserveOut: pool.reserveB,
-        amountIn: swapAmount,
-        tradingFeeNumerator: pool.feeA[0],
-    });
-
-    // 20% slippage tolerance
-    const acceptedAmountOut = calculateAmountWithSlippageTolerance({
-        slippageTolerancePercent: 20,
-        amount: amountOut,
-        type: "down",
-    });
-
-    const txComplete = await new DexV2(lucid, adapter).createBulkOrdersTx({
-        sender: address,
-        availableUtxos: utxos,
-        orderOptions: [
-            {
-                type: OrderV2.StepType.SWAP_EXACT_IN,
-                amountIn: swapAmount,
-                assetIn: assetA,
-                direction: OrderV2.Direction.A_TO_B,
-                minimumAmountOut: acceptedAmountOut,
-                lpAsset: pool.lpAsset,
-                isLimitOrder: false,
-                killOnFailed: false,
-            },
-        ],
-    });
-
-    const signedTx = await txComplete
-        .signWithPrivateKey("<YOUR_PRIVATE_KEY>")
-        .commit();
-    const txId = await signedTx.submit();
-
-    console.log(`Transaction submitted successfully: ${txId}`);
-}
-
-void swapExactInV2TxExample();
-```
-
-#### With Meastro adapter:
-
-```ts
-import {
-    ADA,
-    Asset,
-    calculateAmountWithSlippageTolerance,
-    DexV2,
-    DexV2Calculation,
-    getBackendMaestroLucidInstance,
-    MaestroAdapter,
-    NetworkId,
-    OrderV2
-} from "@minswap/sdk";
-import {Configuration, MaestroClient} from "@maestro-org/typescript-sdk";
-
-export async function swapExactInV2TxExample() {
-    const networkId: NetworkId = NetworkId.TESTNET;
-    const maestroApiKey = "<YOUR_API_KEY>";
-
-    const address = "<YOUR_ADDRESS>";
-
-    const lucid = await getBackendMaestroLucidInstance(
-        "Preprod",
-        maestroApiKey,
-        address
-    );
-
-    const maestroClient = new MaestroClient(
-        new Configuration({
-            apiKey: maestroApiKey,
-            network: "Preprod",
-        })
-    );
-
-    const MIN: Asset = {
-        policyId: "e16c2dc8ae937e8d3790c7fd7168d7b994621ba14ca11415f39fed72",
-        tokenName: "4d494e",
-    };
-
-    const adapter = new MaestroAdapter(NetworkId.TESTNET, maestroClient);
 
     const utxos = await lucid.utxosAt(address);
 

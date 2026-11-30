@@ -1,13 +1,10 @@
 import { BlockFrostAPI } from "@blockfrost/blockfrost-js";
-import { Configuration, MaestroClient } from "@maestro-org/typescript-sdk";
-import { Network } from "@spacebudz/lucid";
 
 import {
   ADA,
   Adapter,
   Asset,
   BlockfrostAdapter,
-  MaestroAdapter,
   NetworkId,
   StableswapConstant,
 } from "../src";
@@ -45,30 +42,6 @@ function getBlockfrostAdapters(): [Adapter, Adapter] {
     })
   );
   return [blockfrostAdapterTestnet, blockfrostAdapterMainnet];
-}
-
-function getMaestroAdapters(): [Adapter, Adapter] {
-  const cardanoNetworkPreprod: Network = "Preprod";
-  const maestroAdapterTestnet = new MaestroAdapter(
-    NetworkId.TESTNET,
-    new MaestroClient(
-      new Configuration({
-        apiKey: mustGetEnv("MAESTRO_API_KEY_TESTNET"),
-        network: cardanoNetworkPreprod,
-      })
-    )
-  );
-  const cardanoNetworkMainnet: Network = "Mainnet";
-  const maestroAdapterMainnet = new MaestroAdapter(
-    NetworkId.MAINNET,
-    new MaestroClient(
-      new Configuration({
-        apiKey: mustGetEnv("MAESTRO_API_KEY_MAINNET"),
-        network: cardanoNetworkMainnet,
-      })
-    )
-  );
-  return [maestroAdapterTestnet, maestroAdapterMainnet];
 }
 
 describe.each([["Blockfrost"]])("Run test with %s adapter", (_name) => {
