@@ -48,7 +48,6 @@
     "@blockfrost/blockfrost-js": "^5.5.0",
     "@cardano-ogmios/client": "^6.5.0",
     "@cardano-ogmios/schema": "^6.5.0",
-    "@maestro-org/typescript-sdk": "^1.6.3",
     "@minswap/tiny-invariant": "^1.2.0",
     "@spacebudz/lucid": "npm:@jsr/spacebudz__lucid@^0.20.14",
     "big.js": "^6.2.1",
